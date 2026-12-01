@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useProofs } from "./useProofs";
 import { useToasts } from "./store";
+import { pauseLiveChecking } from "./live";
 
 type Capture = { app_name: string; text: string };
 
@@ -11,6 +12,7 @@ async function onTrigger() {
   if (inflight) return;
   inflight = true;
   try {
+    await pauseLiveChecking(true);
     let capture: Capture;
     try {
       capture = await invoke<Capture>("capture_selection");
@@ -84,6 +86,7 @@ async function onTrigger() {
     }
   } finally {
     inflight = false;
+    await pauseLiveChecking(false);
   }
 }
 

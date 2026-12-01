@@ -11,6 +11,30 @@ Select text in any app, double-tap **Right Shift**, and Grammar.lol corrects gra
 3. **Correction** — text is sent only to OpenAI (ChatGPT) or xAI (SuperGrok) using your subscription OAuth token.
 4. **Replace** — the corrected text is pasted back into the original app.
 
+## Live suggestions (experimental)
+
+Enable **Settings → Behaviour → Live suggestions** to check supported desktop
+text fields after a 900 ms typing pause. Grammar.lol underlines suggested changes
+and shows an Accept / Dismiss panel. Each acceptance verifies that the active
+editor and its text still match the checked version. The existing Right Shift
+shortcut remains available and pauses live checking while it runs.
+
+Live checking is **off by default**. Enabling it automatically sends the active
+supported field (up to 8,000 UTF-16 code units) to your selected provider, without
+selecting text or pressing the shortcut. Password fields, read-only controls,
+Grammar.lol's own fields, and unsupported editors are excluded. Live checks are
+not added to the local proof history. An already dispatched request can finish
+after live checking is switched off; its suggestions are discarded.
+
+The accessibility integration targets macOS, Windows, and Linux/X11. Support
+depends on the editor exposing editable text and ranges. Wayland overlays,
+canvas editors, and rich document editors are not supported in this first
+version. Some fields can show a suggestion panel without inline geometry.
+Windows and Linux acceptance selects the exact range and types the accepted
+replacement through the editor's input path. macOS writes the selected range
+through Accessibility. Automatic checks never simulate keys or copy text.
+See [live checking architecture and verification](docs/live-suggestions.md).
+
 ## Providers
 
 | Provider | Auth | Usage |
@@ -24,6 +48,7 @@ Pick one provider during onboarding. Switch later in **Settings → Account**. C
 
 - Proof history is stored locally in SQLite on your machine.
 - Writing is sent only to the provider you signed in with, for that correction.
+- If you enable live suggestions, eligible active fields are sent automatically after a typing pause.
 - OAuth tokens are saved under the app config directory with restricted permissions (`0600` on Unix) — never committed to this repo.
 
 ## Develop

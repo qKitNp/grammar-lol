@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ONBOARDING_FLAG } from "./Onboarding";
+import { useLiveSettings } from "../lib/live";
 import {
   enableAppleIntelligence,
   getAppleIntelligenceStatus,
@@ -19,6 +20,7 @@ import {
 export function Settings() {
   const [autostart, setAutostart] = useState(true);
   const [preview, setPreview] = useState(false);
+  const live = useLiveSettings();
 
   return (
     <div className="max-w-[720px]">
@@ -49,6 +51,13 @@ export function Settings() {
       </Section>
 
       <Section title="Behaviour">
+        <Toggle
+          label="Live suggestions (experimental)"
+          hint="Automatically send the active supported text field to your provider after a typing pause. Password fields are excluded. Accept or dismiss each suggestion."
+          value={live.enabled}
+          onChange={live.setEnabled}
+        />
+        {live.error && <p role="status" className="px-5 py-3 text-[12px] text-red-500">{live.error}</p>}
         <Toggle
           label="Launch at login"
           hint="Grammar.lol lives in the menu bar"
@@ -410,6 +419,9 @@ function Toggle({
         <div className="text-[12px] text-[var(--text-soft)] mt-0.5">{hint}</div>
       </div>
       <button
+        role="switch"
+        aria-checked={value}
+        aria-label={label}
         onClick={() => onChange(!value)}
         className={`relative h-[22px] w-[38px] rounded-full transition-colors cursor-pointer ${
           value ? "bg-[var(--accent)]" : "bg-[var(--border)]"

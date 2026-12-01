@@ -14,6 +14,8 @@ mod apple_intelligence;
 mod doubletap;
 mod inference;
 mod sound;
+mod live;
+mod live_engine;
 
 struct OnboardingState(std::sync::atomic::AtomicBool);
 
@@ -306,6 +308,7 @@ pub fn run() {
         .manage(sound::SoundHandle::new())
         .manage(OnboardingState(std::sync::atomic::AtomicBool::new(false)))
         .manage(auth::AuthState::new())
+        .manage(live::LiveState::default())
         .invoke_handler(tauri::generate_handler![
             capture_selection,
             select_all_and_capture,
@@ -329,6 +332,9 @@ pub fn run() {
             auth::apple_intelligence_status,
             auth::apple_intelligence_enable,
             inference::proofread_text,
+            live::live_set_enabled,
+            live::live_accept,
+            live::live_dismiss,
         ]);
 
     builder
@@ -390,6 +396,7 @@ pub fn run() {
                 .build(app)?;
 
             doubletap::start(app.handle().clone());
+            live::start(app.handle().clone());
             if let Some(overlay) = app.get_webview_window("overlay") {
                 if let Ok(Some(monitor)) = overlay.current_monitor() {
                     let size = monitor.size();

@@ -48,7 +48,8 @@ jobs:
             libayatana-appindicator3-dev \
             libssl-dev \
             libxdo-dev \
-            libasound2-dev
+            libasound2-dev \
+            libxkbcommon-dev
 
       - name: Install Bun
         uses: oven-sh/setup-bun@v2

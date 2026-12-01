@@ -11,6 +11,7 @@ import { useUI } from "./lib/store";
 import { useProofs } from "./lib/useProofs";
 import { registerHotkey } from "./lib/hotkey";
 import { registerOverlayBridge } from "./lib/overlay";
+import { registerLiveChecking } from "./lib/live";
 
 export default function App() {
   const route = useUI((s) => s.route);
@@ -42,8 +43,10 @@ export default function App() {
     if (!onboarded) return;
     load();
     const offOverlay = registerOverlayBridge();
+    const offLive = registerLiveChecking();
     return () => {
       offOverlay();
+      offLive();
     };
   }, [load, onboarded]);
 
