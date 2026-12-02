@@ -76,6 +76,6 @@ jobs:
         working-directory: src-tauri
         run: cargo clippy --all-targets
 
-      - name: Test native live scheduling and UTF-16 ranges
+      - name: Test native scheduling, ranges, and browser bridge
         working-directory: src-tauri
-        run: cargo test --lib live
+        run: cargo test --lib

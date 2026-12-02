@@ -35,9 +35,20 @@ struct Presentation {
     scale: f64,
 }
 
+fn desktop_reader_error(error: xa11y::Error) -> String {
+    match error {
+        xa11y::Error::PermissionDenied { instructions } =>
+            format!("The desktop accessibility reader cannot start: {instructions}"),
+        _ => "The desktop reader could not access the active app. It may be unavailable or unsupported; this does not necessarily mean permission is missing.".into(),
+    }
+}
+
 fn focused_target() -> Result<Option<Target>, String> {
-    let app = App::foreground(Duration::ZERO)
-        .map_err(|_| "Cannot read the active app. Check accessibility access.".to_string())?;
+    let app = match App::foreground(Duration::ZERO) {
+        Ok(app) => app,
+        Err(xa11y::Error::SelectorNotMatched { .. }) => return Ok(None),
+        Err(error) => return Err(desktop_reader_error(error)),
+    };
     if app.as_element().pid() == Some(std::process::id()) {
         return Ok(None);
     }
@@ -115,8 +126,10 @@ pub async fn live_set_enabled(app: tauri::AppHandle, enabled: bool) -> Result<()
             }
             #[cfg(target_os = "macos")]
             if !crate::macos_permissions::accessibility_trusted() {
-                return Err("Enable Accessibility access for Grammar.lol first.".into());
+                return Err("macOS is denying Accessibility access to this running copy of Grammar.lol. If its switch is already on, the saved permission may belong to a different or rebuilt copy. Live suggestions cannot start until macOS trusts this copy; Input Monitoring is not required.".into());
             }
+            // Surface backend-specific requirements before showing live checking as enabled.
+            xa11y::provider().map_err(desktop_reader_error)?;
             session.enabled = true;
         }
         Ok(())
@@ -431,4 +444,17 @@ pub async fn live_dismiss(
     })
     .await
     .map_err(|_| "Could not dismiss the suggestion.".to_string())?
+}
+
+#[cfg(test)]
+mod reader_error_tests {
+    use super::*;
+    #[test]
+    fn preserves_the_actual_backend_permission_requirement() {
+        let message = desktop_reader_error(xa11y::Error::PermissionDenied {
+            instructions: "Screen Recording is required by this backend.".into(),
+        });
+        assert!(message.contains("Screen Recording"));
+        assert!(!message.contains("Check accessibility access"));
+    }
 }

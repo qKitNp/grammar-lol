@@ -61,34 +61,9 @@ export async function openInputMonitoringSettings(): Promise<boolean> {
   }
 }
 
-/** Request both TCC grants and open Accessibility settings (Input Monitoring next if still missing). */
+/** Request Accessibility, which also permits shortcut event listening. */
 export async function openPermissionSettings(): Promise<boolean> {
-  try {
-    await requestAccessibility();
-    await requestInputMonitoring();
-    const [ax, listen] = await Promise.all([
-      checkAccessibility(),
-      checkInputMonitoring(),
-    ]);
-    // Prefer opening the pane that still needs a toggle.
-    if (!ax) {
-      await openUrl(
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-      );
-    } else if (!listen) {
-      await openUrl(
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
-      );
-    } else {
-      await openUrl(
-        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-      );
-    }
-    return true;
-  } catch (e) {
-    console.error("openPermissionSettings:", e);
-    return false;
-  }
+  return openAccessibilitySettings();
 }
 
 export async function checkLaunchAtLogin(): Promise<boolean> {

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { BrowserConnection } from "../components/BrowserConnection";
+import { PermissionSettings } from "../components/PermissionSettings";
 import { ONBOARDING_FLAG } from "./Onboarding";
 import { useLiveSettings } from "../lib/live";
 import {
@@ -25,6 +27,9 @@ export function Settings() {
   return (
     <div className="max-w-[720px]">
       <h1 className="text-[24px] font-medium tracking-tight">Settings</h1>
+
+      <BrowserConnection />
+      <PermissionSettings />
 
       <AccountSection />
 

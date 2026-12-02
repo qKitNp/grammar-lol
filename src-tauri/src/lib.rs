@@ -16,6 +16,7 @@ mod inference;
 mod sound;
 mod live;
 mod live_engine;
+mod browser_bridge;
 
 struct OnboardingState(std::sync::atomic::AtomicBool);
 
@@ -162,9 +163,9 @@ pub mod macos_permissions {
         input_monitoring_granted()
     }
 
-    /// Both grants needed for double-tap + in-place replace.
+    /// Accessibility permits event listening and in-place replacement.
     pub fn shortcut_ready() -> bool {
-        accessibility_trusted() && input_monitoring_granted()
+        accessibility_trusted()
     }
 }
 
@@ -309,6 +310,7 @@ pub fn run() {
         .manage(OnboardingState(std::sync::atomic::AtomicBool::new(false)))
         .manage(auth::AuthState::new())
         .manage(live::LiveState::default())
+        .manage(browser_bridge::BrowserBridge::default())
         .invoke_handler(tauri::generate_handler![
             capture_selection,
             select_all_and_capture,
@@ -332,6 +334,9 @@ pub fn run() {
             auth::apple_intelligence_status,
             auth::apple_intelligence_enable,
             inference::proofread_text,
+            browser_bridge::browser_bridge_status,
+            browser_bridge::browser_bridge_enable,
+            browser_bridge::browser_bridge_disable,
             live::live_set_enabled,
             live::live_accept,
             live::live_dismiss,

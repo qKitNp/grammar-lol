@@ -35,6 +35,15 @@ replacement through the editor's input path. macOS writes the selected range
 through Accessibility. Automatic checks never simulate keys or copy text.
 See [live checking architecture and verification](docs/live-suggestions.md).
 
+## Chrome extension (experimental)
+
+The unpacked Chrome extension adds automatic underlines, hover suggestion cards,
+Accept / Dismiss actions, and a Google Docs adapter. Pair it with the desktop app
+under **Settings → Browser extension**, then opt in on each website. The bridge
+listens only on localhost; proofreading uses your selected provider, which may
+be remote. No macOS Accessibility permission is needed for the browser adapter.
+See [extension setup, tested behavior, and limitations](extension/README.md).
+
 ## Providers
 
 | Provider | Auth | Usage |

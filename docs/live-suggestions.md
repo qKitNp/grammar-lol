@@ -1,7 +1,8 @@
 # Live suggestions
 
 This is an experimental desktop integration for macOS, Windows and Linux/X11.
-It is not a browser extension. All three platforms use `xa11y` 0.16.2, an MIT
+For the separate Chrome extension and Google Docs adapter, see
+[the extension guide](../extension/README.md). The native integration uses `xa11y` 0.16.2, an MIT
 licensed adapter for AX, UI Automation and AT-SPI respectively. The dependency
 requires Rust 1.88 or later. Linux builds additionally need `libxkbcommon-dev`.
 
@@ -83,7 +84,7 @@ Automated checks:
 bun test
 bun run build
 cargo check --manifest-path src-tauri/Cargo.toml --all-targets
-cargo test --manifest-path src-tauri/Cargo.toml --lib live
+cargo test --manifest-path src-tauri/Cargo.toml --lib
 ```
 
 The frontend tests cover preference synchronization, manual shortcut pause/resume,
