@@ -1,9 +1,9 @@
 //! Cross-platform double-tap-Right-Shift detector.
 //!
 //! On macOS uses a CGEventTap on a dedicated thread. That needs:
-//! - **Input Monitoring** (listen-only global keyboard events)
-//! - **Accessibility** (often also required for the tap path; definitely for
-//!   the subsequent Cmd+C / Cmd+V replace flow)
+//! - **Accessibility** for event listening and the Cmd+C / Cmd+V replace flow.
+//!
+//! A separate Input Monitoring grant is not required when Accessibility is granted.
 //!
 //! On Windows and Linux (X11) uses `rdev::listen`. Emits "doubletap-rshift" to
 //! the frontend when Right Shift is tapped twice within DOUBLE_TAP_WINDOW_MS
@@ -16,7 +16,15 @@ use tauri::{AppHandle, Manager, Runtime};
 
 // Slightly generous window — 300ms felt too tight for many users.
 const DOUBLE_TAP_WINDOW_MS: u128 = 450;
-const PERMISSION_TOAST_EVENT: &str = "doubletap-permission-missing";
+const STATUS_EVENT: &str = "doubletap-status";
+
+#[derive(Clone, serde::Serialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+enum ShortcutStatus {
+    PermissionsMissing { accessibility: bool, input_monitoring: bool },
+    ListenerUnavailable,
+    Ready,
+}
 const TRIGGER_EVENT: &str = "doubletap-rshift";
 
 pub fn start<R: Runtime>(app: AppHandle<R>) {
@@ -46,27 +54,22 @@ mod imp {
     }
 
     pub fn run<R: Runtime>(app: AppHandle<R>) {
-        // Retry until Input Monitoring + Accessibility allow the tap.
+        // Accessibility permits both listening and posting events.
         // Re-emit the toast periodically so the frontend still hears it if it
         // registered listeners after the first failure at process start.
         let mut last_warn = Instant::now()
             .checked_sub(Duration::from_secs(60))
             .unwrap_or_else(Instant::now);
         let tap = loop {
-            // Ensure this binary is listed under Input Monitoring.
-            if !crate::macos_permissions::input_monitoring_granted() {
-                let _ = crate::macos_permissions::request_input_monitoring();
-            }
-
             let ax = crate::macos_permissions::accessibility_trusted();
             let listen = crate::macos_permissions::input_monitoring_granted();
-            if !ax || !listen {
+            if !ax {
                 eprintln!(
                     "[doubletap] waiting for permissions (accessibility={ax}, input_monitoring={listen})"
                 );
                 if last_warn.elapsed() >= Duration::from_secs(8) {
                     last_warn = Instant::now();
-                    let _ = app.emit(PERMISSION_TOAST_EVENT, ());
+                    let _ = app.emit(STATUS_EVENT, ShortcutStatus::PermissionsMissing { accessibility: ax, input_monitoring: listen });
                 }
                 std::thread::sleep(Duration::from_secs(2));
                 continue;
@@ -150,7 +153,7 @@ mod imp {
                     );
                     if last_warn.elapsed() >= Duration::from_secs(8) {
                         last_warn = Instant::now();
-                        let _ = app.emit(PERMISSION_TOAST_EVENT, ());
+                        let _ = app.emit(STATUS_EVENT, ShortcutStatus::ListenerUnavailable);
                     }
                     std::thread::sleep(Duration::from_secs(2));
                 }
@@ -161,6 +164,7 @@ mod imp {
             Ok(s) => s,
             Err(_) => {
                 eprintln!("[doubletap] create_runloop_source failed");
+                let _ = app.emit(STATUS_EVENT, ShortcutStatus::ListenerUnavailable);
                 return;
             }
         };
@@ -169,6 +173,7 @@ mod imp {
             current.add_source(&loop_source, kCFRunLoopCommonModes);
         }
         tap.enable();
+        let _ = app.emit(STATUS_EVENT, ShortcutStatus::Ready);
         eprintln!("[doubletap] event tap installed; waiting for double-tap Right Shift");
 
         CFRunLoop::run_current();
@@ -239,7 +244,7 @@ mod imp {
 
         if let Err(err) = listen(callback) {
             eprintln!("[doubletap] rdev::listen failed: {:?}", err);
-            let _ = app.emit(PERMISSION_TOAST_EVENT, ());
+            let _ = app.emit(STATUS_EVENT, ShortcutStatus::ListenerUnavailable);
             return;
         }
         eprintln!("[doubletap] listener installed; waiting for double-tap Right Shift");

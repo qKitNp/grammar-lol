@@ -26,13 +26,21 @@ jobs:
       - name: Typecheck and build frontend
         run: bun run build
 
+      - name: Test live suggestion scheduling and ranges
+        run: bun test
+
   rust-check:
-    name: Rust check
-    runs-on: ubuntu-latest
+    name: Rust check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install system dependencies (Tauri / Linux)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -47,7 +55,8 @@ jobs:
             libayatana-appindicator3-dev \
             libssl-dev \
             libxdo-dev \
-            libasound2-dev
+            libasound2-dev \
+            libxkbcommon-dev
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -66,3 +75,7 @@ jobs:
       - name: cargo clippy
         working-directory: src-tauri
         run: cargo clippy --all-targets
+
+      - name: Test native scheduling, ranges, and browser bridge
+        working-directory: src-tauri
+        run: cargo test --lib

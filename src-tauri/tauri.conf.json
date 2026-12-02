@@ -32,6 +32,38 @@
         "visible": false,
         "shadow": false,
         "acceptFirstMouse": false
+      },
+      {
+        "label": "live-highlights",
+        "url": "index.html?window=live-highlights",
+        "width": 1,
+        "height": 1,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "shadow": false,
+        "acceptFirstMouse": true
+      },
+      {
+        "label": "live-suggestions",
+        "url": "index.html?window=live-suggestions",
+        "width": 320,
+        "height": 260,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "shadow": false,
+        "acceptFirstMouse": true
       }
     ],
     "security": {

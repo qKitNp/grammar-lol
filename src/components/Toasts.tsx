@@ -55,6 +55,7 @@ export function Toasts() {
                       {t.description}
                     </div>
                   )}
+                  {t.action && <button className="mt-2 underline cursor-pointer" onClick={() => { t.action?.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
                 </div>
                 <button
                   onClick={() => dismiss(t.id)}

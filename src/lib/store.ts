@@ -18,6 +18,7 @@ export type Toast = {
   tone: ToastTone;
   title: string;
   description?: string;
+  action?: { label: string; onClick: () => void };
 };
 
 type ToastState = {

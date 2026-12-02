@@ -34,6 +34,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 parking_lot = "0.12"
 thiserror = "2"
 open = "5"
+xa11y = { version = "=0.16.2", default-features = false }
+similar = "2.7"
 
 [target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
 rdev = "0.5"

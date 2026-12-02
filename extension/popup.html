@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Grammar.lol</title>
+<style>body{width:330px;padding:16px;font:14px system-ui;color:#182128}h1{font-size:20px}input{box-sizing:border-box;width:100%;margin:6px 0 12px;padding:8px}button{padding:8px;margin:4px 0}p{line-height:1.45}#status{white-space:pre-wrap}small{color:#57626b}</style></head>
+<body><h1>Grammar.lol</h1><p>Local proofreading prototype</p>
+<label>Your extension ID<input id="extension-id" readonly></label>
+<label>Pairing token from Grammar.lol Settings<input id="token" type="password" autocomplete="off"></label>
+<button id="connect">Save and test connection</button>
+<p>Enabled sites automatically send editable text to your selected Grammar.lol provider. Password fields are excluded.</p>
+<button id="enable">Enable on this site</button><button id="disable">Disable on this site</button>
+<p id="status" role="status"></p><small>Google Docs inline replacement is experimental. Review changes and use Undo if needed.</small>
+<script type="module" src="popup.js"></script></body></html>

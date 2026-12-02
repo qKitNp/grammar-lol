@@ -5,6 +5,7 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
+    "test": "bun test",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",

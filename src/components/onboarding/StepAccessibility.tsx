@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import { Check } from "lucide-react";
 import {
   checkAccessibility,
-  checkInputMonitoring,
   checkLaunchAtLogin,
   enableLaunchAtLogin,
   openPermissionSettings,
@@ -31,7 +30,6 @@ function StatusRow({
 
 export function StepAccessibility({ onNext }: { onNext: () => void }) {
   const [accessibility, setAccessibility] = useState<boolean | null>(null);
-  const [inputMonitoring, setInputMonitoring] = useState<boolean | null>(null);
   const [launchAtLogin, setLaunchAtLogin] = useState<boolean | null>(null);
   const [openFailed, setOpenFailed] = useState(false);
   const [enableLaunchLoading, setEnableLaunchLoading] = useState(false);
@@ -52,14 +50,12 @@ export function StepAccessibility({ onNext }: { onNext: () => void }) {
   useEffect(() => {
     let cancelled = false;
     async function tick() {
-      const [ax, listen, login] = await Promise.all([
+      const [ax, login] = await Promise.all([
         checkAccessibility(),
-        checkInputMonitoring(),
         checkLaunchAtLogin(),
       ]);
       if (cancelled) return;
       setAccessibility(ax);
-      setInputMonitoring(listen);
       setLaunchAtLogin(login);
     }
     tick();
@@ -70,7 +66,7 @@ export function StepAccessibility({ onNext }: { onNext: () => void }) {
     };
   }, [onNext]);
 
-  const permsOk = accessibility === true && inputMonitoring === true;
+  const permsOk = accessibility === true;
 
   return (
     <motion.div
@@ -91,7 +87,6 @@ export function StepAccessibility({ onNext }: { onNext: () => void }) {
 
       <div className="w-full max-w-[360px] flex flex-col gap-2 text-[12px] text-left">
         <StatusRow label="Accessibility" value={accessibility} />
-        <StatusRow label="Input Monitoring" value={inputMonitoring} />
         <StatusRow label="Launch at login" value={launchAtLogin} />
       </div>
 
@@ -116,7 +111,7 @@ export function StepAccessibility({ onNext }: { onNext: () => void }) {
         )}
         {openFailed && (
           <p className="text-[11.5px] text-[var(--text-soft)] leading-snug">
-            Open Privacy &amp; Security → Accessibility and Input Monitoring,
+            Open Privacy &amp; Security → Accessibility,
             then enable Grammar.lol.
           </p>
         )}
